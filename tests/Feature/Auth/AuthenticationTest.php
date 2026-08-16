@@ -10,7 +10,7 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('users can authenticate using the login screen', function () {
+test('active users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
     $response = $this->post(route('login.store'), [
@@ -20,6 +20,41 @@ test('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('inactive users can not authenticate using the login screen', function () {
+    $user = User::factory()->inactive()->create();
+
+    $response = $this
+        ->from(route('login'))
+        ->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+    $this->assertGuest();
+    $response
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors([
+            'email' => trans('auth.failed'),
+        ]);
+});
+
+test('authenticated users who become inactive lose protected access', function () {
+    $user = User::factory()->create();
+
+    $user->forceFill(['is_active' => false])->save();
+
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['retained' => 'value'])
+        ->get(route('dashboard'));
+
+    $response
+        ->assertRedirect(route('login'))
+        ->assertSessionMissing('retained');
+
+    $this->assertGuest();
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {

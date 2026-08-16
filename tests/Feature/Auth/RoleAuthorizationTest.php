@@ -12,16 +12,18 @@ test('unauthenticated users cannot access protected authenticated functionality'
     $response->assertRedirect(route('login'));
 });
 
-test('admin users pass the admin authorization rule', function () {
+test('active admin users pass the admin authorization rule', function () {
     $user = User::factory()->admin()->create();
 
-    expect(Gate::forUser($user)->allows('admin-only'))->toBeTrue();
+    expect($user->isActive())->toBeTrue()
+        ->and(Gate::forUser($user)->allows('admin-only'))->toBeTrue();
 });
 
-test('commercial users fail the admin authorization rule', function () {
+test('active commercial users fail the admin authorization rule', function () {
     $user = User::factory()->commercial()->create();
 
-    expect(Gate::forUser($user)->allows('admin-only'))->toBeFalse();
+    expect($user->isActive())->toBeTrue()
+        ->and(Gate::forUser($user)->allows('admin-only'))->toBeFalse();
 });
 
 test('users without a role fail the admin authorization rule', function () {
@@ -45,6 +47,16 @@ test('user factory role states assign explicit roles', function () {
 
     expect($admin->role)->toBe(UserRole::ADMIN)
         ->and($commercial->role)->toBe(UserRole::COMMERCIAL);
+});
+
+test('user factory activation states assign explicit activation values', function () {
+    $active = User::factory()->active()->create();
+    $inactive = User::factory()->inactive()->create();
+
+    expect($active->is_active)->toBeTrue()
+        ->and($active->isActive())->toBeTrue()
+        ->and($inactive->is_active)->toBeFalse()
+        ->and($inactive->isActive())->toBeFalse();
 });
 
 test('invalid user role values are rejected by database integrity', function () {
