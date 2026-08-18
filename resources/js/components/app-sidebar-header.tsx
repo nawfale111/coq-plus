@@ -52,15 +52,17 @@ export function AppSidebarHeader({
                 </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
                 <Button
                     variant="outline"
-                    className="hidden h-9 w-52 justify-start gap-2 text-muted-foreground shadow-none md:inline-flex lg:w-72"
+                    className="hidden h-9 w-40 min-w-0 justify-start gap-2 text-muted-foreground shadow-none md:inline-flex lg:w-52 xl:w-72"
                     type="button"
                 >
                     <Search className="size-4" />
-                    <span className="flex-1 text-left">Rechercher...</span>
-                    <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    <span className="min-w-0 flex-1 truncate text-left">
+                        Rechercher...
+                    </span>
+                    <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground lg:inline">
                         ⌘K
                     </kbd>
                 </Button>
@@ -104,7 +106,7 @@ export function AppSidebarHeader({
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="ghost"
-                            className="h-10 gap-2 px-2"
+                            className="h-10 max-w-40 min-w-0 gap-2 px-2"
                             type="button"
                             aria-label="Menu utilisateur"
                         >
