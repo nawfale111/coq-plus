@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -137,6 +138,19 @@ test('admin can create a commercial user', function () {
     expect($user->role)->toBe(UserRole::COMMERCIAL)
         ->and($user->isActive())->toBeTrue()
         ->and(Hash::check('password', $user->password))->toBeTrue();
+
+    $auditLog = AuditLog::query()
+        ->where('event', 'internal_user.created')
+        ->where('actor_user_id', $admin->id)
+        ->where('auditable_type', $user->getMorphClass())
+        ->where('auditable_id', $user->id)
+        ->firstOrFail();
+
+    expect($auditLog->after_data)->toMatchArray([
+        'email' => 'commercial@example.com',
+        'role' => UserRole::COMMERCIAL->value,
+        'is_active' => true,
+    ])->not->toHaveKey('password');
 });
 
 test('admin can create an admin user', function () {
@@ -192,6 +206,7 @@ test('admin can update another users name email and role', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->commercial()->create();
     $password = $user->password;
+    $originalEmail = $user->email;
 
     $response = $this->actingAs($admin)->patch(route('admin.users.update', $user), updateUserPayload([
         'name' => 'Updated User',
@@ -211,6 +226,21 @@ test('admin can update another users name email and role', function () {
         ->and($user->role)->toBe(UserRole::ADMIN)
         ->and($user->isActive())->toBeTrue()
         ->and($user->password)->toBe($password);
+
+    $auditLog = AuditLog::query()
+        ->where('event', 'internal_user.role_changed')
+        ->where('actor_user_id', $admin->id)
+        ->where('auditable_id', $user->id)
+        ->firstOrFail();
+
+    expect($auditLog->before_data)->toMatchArray([
+        'email' => $originalEmail,
+        'role' => UserRole::COMMERCIAL->value,
+    ])->not->toHaveKey('password')
+        ->and($auditLog->after_data)->toMatchArray([
+            'email' => 'updated@example.com',
+            'role' => UserRole::ADMIN->value,
+        ])->not->toHaveKey('password');
 });
 
 test('admin user update rejects invalid role and duplicate email', function () {
@@ -242,6 +272,15 @@ test('admin can deactivate another user without deleting them', function () {
     expect($user->refresh()->isActive())->toBeFalse()
         ->and($user->fresh())->not->toBeNull();
 
+    $auditLog = AuditLog::query()
+        ->where('event', 'internal_user.deactivated')
+        ->where('actor_user_id', $admin->id)
+        ->where('auditable_id', $user->id)
+        ->firstOrFail();
+
+    expect($auditLog->before_data)->toMatchArray(['is_active' => true])
+        ->and($auditLog->after_data)->toMatchArray(['is_active' => false]);
+
     $this->post(route('logout'));
 
     $this->post(route('login.store'), [
@@ -272,6 +311,15 @@ test('admin can reactivate another user', function () {
 
     $response->assertRedirect(route('admin.users.index'));
     expect($user->refresh()->isActive())->toBeTrue();
+
+    $auditLog = AuditLog::query()
+        ->where('event', 'internal_user.reactivated')
+        ->where('actor_user_id', $admin->id)
+        ->where('auditable_id', $user->id)
+        ->firstOrFail();
+
+    expect($auditLog->before_data)->toMatchArray(['is_active' => false])
+        ->and($auditLog->after_data)->toMatchArray(['is_active' => true]);
 
     $this->post(route('logout'));
 
