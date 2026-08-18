@@ -1,8 +1,25 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    ArchiveRestore,
+    BarChart3,
+    Boxes,
+    ClipboardList,
+    CreditCard,
+    FileText,
+    LayoutDashboard,
+    PackageCheck,
+    ReceiptText,
+    Scale,
+    Settings,
+    ShieldCheck,
+    Target,
+    Truck,
+    UserRoundPlus,
+    UsersRound,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
+import type { SidebarNavGroup } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
@@ -14,30 +31,138 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { Auth } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+type PageProps = {
+    auth: Auth;
+};
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+function navigationGroups(canAccessAdmin: boolean): SidebarNavGroup[] {
+    return [
+        {
+            title: 'Principal',
+            items: [
+                {
+                    title: 'Tableau de bord',
+                    href: dashboard(),
+                    icon: LayoutDashboard,
+                },
+            ],
+        },
+        {
+            title: 'Ventes',
+            items: [
+                {
+                    title: 'Commandes',
+                    icon: ClipboardList,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Clients',
+                    icon: UsersRound,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Clients externes',
+                    icon: UserRoundPlus,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Produits',
+                    icon: Boxes,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Paiements',
+                    icon: CreditCard,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+            ],
+        },
+        {
+            title: 'Documents',
+            items: [
+                { title: 'BL', icon: Truck, disabled: true, badge: 'Bientôt' },
+                {
+                    title: 'Bons de Charge',
+                    icon: PackageCheck,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Factures',
+                    icon: ReceiptText,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+            ],
+        },
+        {
+            title: 'Suivi',
+            items: [
+                {
+                    title: 'Retours',
+                    icon: ArchiveRestore,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Réconciliation',
+                    icon: Scale,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Objectifs',
+                    icon: Target,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+                {
+                    title: 'Rapports',
+                    icon: BarChart3,
+                    disabled: true,
+                    badge: 'Bientôt',
+                },
+            ],
+        },
+        ...(canAccessAdmin
+            ? [
+                  {
+                      title: 'Administration',
+                      items: [
+                          {
+                              title: 'Utilisateurs',
+                              href: '/admin/users',
+                              icon: ShieldCheck,
+                          },
+                          {
+                              title: 'Audit',
+                              icon: FileText,
+                              disabled: true,
+                              badge: 'Bientôt',
+                          },
+                          {
+                              title: 'Paramètres',
+                              icon: Settings,
+                              disabled: true,
+                              badge: 'Bientôt',
+                          },
+                      ],
+                  },
+              ]
+            : []),
+    ];
+}
 
 export function AppSidebar() {
+    const { auth } = usePage<PageProps>().props;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -53,11 +178,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain groups={navigationGroups(auth.can.accessAdmin)} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
