@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -23,6 +24,21 @@ test('reset password link can be requested', function () {
     $this->post(route('password.email'), ['email' => $user->email]);
 
     Notification::assertSentTo($user, ResetPassword::class);
+});
+
+test('reset password link request does not disclose unknown emails', function () {
+    Notification::fake();
+
+    $response = $this
+        ->from(route('password.request'))
+        ->post(route('password.email'), ['email' => 'unknown@example.com']);
+
+    $response
+        ->assertRedirect(route('password.request'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', trans(Password::RESET_LINK_SENT));
+
+    Notification::assertNothingSent();
 });
 
 test('reset password screen can be rendered', function () {

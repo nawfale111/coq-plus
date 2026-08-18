@@ -33,3 +33,28 @@ test('two factor challenge can be rendered', function () {
             ->component('auth/two-factor-challenge'),
         );
 });
+
+test('inactive users cannot reach the two factor challenge through login', function () {
+    Features::twoFactorAuthentication([
+        'confirm' => true,
+        'confirmPassword' => true,
+    ]);
+
+    $user = User::factory()->inactive()->withTwoFactor()->create();
+
+    $response = $this
+        ->from(route('login'))
+        ->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+    $response
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors([
+            'email' => trans('auth.failed'),
+        ])
+        ->assertSessionMissing('login.id');
+
+    $this->assertGuest();
+});
