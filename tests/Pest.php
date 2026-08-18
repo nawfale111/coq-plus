@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Category;
+use App\Models\ProductUnit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +49,17 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function validProductPayload(Category $category, ProductUnit $unit, array $overrides = []): array
+{
+    return [
+        'name' => 'Produit test',
+        'category_id' => $category->id,
+        'product_unit_id' => $unit->id,
+        'reference_price' => '10.50',
+        'is_active' => '1',
+        'suivi_stock' => '1',
+        ...$overrides,
+    ];
 }

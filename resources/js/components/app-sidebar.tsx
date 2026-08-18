@@ -31,6 +31,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as productsIndex } from '@/routes/products';
 import type { Auth } from '@/types';
 
 type PageProps = {
@@ -72,9 +73,8 @@ function navigationGroups(canAccessAdmin: boolean): SidebarNavGroup[] {
                 },
                 {
                     title: 'Produits',
+                    href: productsIndex(),
                     icon: Boxes,
-                    disabled: true,
-                    badge: 'Bientôt',
                 },
                 {
                     title: 'Paiements',
