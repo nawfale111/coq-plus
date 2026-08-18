@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductUnitController as AdminProductUnitController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StandardClientController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -12,6 +13,14 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
+
+    Route::get('standard-clients', [StandardClientController::class, 'index'])->name('standard-clients.index');
+    Route::post('standard-clients', [StandardClientController::class, 'store'])->name('standard-clients.store');
+    Route::patch('standard-clients/{standardClient}', [StandardClientController::class, 'update'])->name('standard-clients.update');
+    Route::post('standard-clients/{standardClient}/archive', [StandardClientController::class, 'archive'])->name('standard-clients.archive');
+    Route::post('standard-clients/{standardClient}/restore', [StandardClientController::class, 'restore'])
+        ->withTrashed()
+        ->name('standard-clients.restore');
 });
 
 Route::middleware(['auth', 'can:admin-only'])

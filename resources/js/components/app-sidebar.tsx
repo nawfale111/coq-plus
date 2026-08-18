@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as productsIndex } from '@/routes/products';
+import { index as standardClientsIndex } from '@/routes/standard-clients';
 import type { Auth } from '@/types';
 
 type PageProps = {
@@ -61,9 +62,8 @@ function navigationGroups(canAccessAdmin: boolean): SidebarNavGroup[] {
                 },
                 {
                     title: 'Clients',
+                    href: standardClientsIndex(),
                     icon: UsersRound,
-                    disabled: true,
-                    badge: 'Bientôt',
                 },
                 {
                     title: 'Clients externes',
