@@ -355,6 +355,71 @@ test('admin cannot remove their own admin role through user update', function ()
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
  */
+test('a commercial created through user administration becomes selectable as a standard client owner', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.users.store'), validUserPayload([
+            'name' => 'Nouveau Commercial',
+            'email' => 'nouveau.commercial@example.com',
+            'role' => UserRole::COMMERCIAL->value,
+        ]))
+        ->assertRedirect(route('admin.users.index'));
+
+    $created = User::query()->where('email', 'nouveau.commercial@example.com')->firstOrFail();
+
+    // The operational reason this screen exists: a freshly created commercial
+    // must immediately be assignable as a standard client owner.
+    $this->actingAs($admin)
+        ->get(route('standard-clients.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('isAdmin', true)
+            ->has('commercials', 1)
+            ->where('commercials.0.id', $created->id)
+            ->where('commercials.0.name', 'Nouveau Commercial')
+        );
+
+    $this->actingAs($admin)
+        ->post(route('standard-clients.store'), [
+            'name' => 'Client du nouveau commercial',
+            'commercial_id' => $created->id,
+        ])
+        ->assertRedirect(route('standard-clients.index'));
+
+    $this->assertDatabaseHas('standard_clients', [
+        'name' => 'Client du nouveau commercial',
+        'commercial_id' => $created->id,
+    ]);
+});
+
+test('an admin created through user administration is never offered as a standard client owner', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.users.store'), validUserPayload([
+            'email' => 'second.admin@example.com',
+            'role' => UserRole::ADMIN->value,
+        ]))
+        ->assertRedirect(route('admin.users.index'));
+
+    $secondAdmin = User::query()->where('email', 'second.admin@example.com')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get(route('standard-clients.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('commercials', 0));
+
+    $this->actingAs($admin)
+        ->post(route('standard-clients.store'), [
+            'name' => 'Client interdit',
+            'commercial_id' => $secondAdmin->id,
+        ])
+        ->assertSessionHasErrors('commercial_id');
+
+    $this->assertDatabaseMissing('standard_clients', ['name' => 'Client interdit']);
+});
+
 function validUserPayload(array $overrides = []): array
 {
     return [
