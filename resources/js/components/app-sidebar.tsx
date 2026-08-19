@@ -31,6 +31,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as externalClientsIndex } from '@/routes/external-clients';
 import { index as productsIndex } from '@/routes/products';
 import { index as standardClientsIndex } from '@/routes/standard-clients';
 import type { Auth } from '@/types';
@@ -67,9 +68,8 @@ function navigationGroups(canAccessAdmin: boolean): SidebarNavGroup[] {
                 },
                 {
                     title: 'Clients externes',
+                    href: externalClientsIndex(),
                     icon: UserRoundPlus,
-                    disabled: true,
-                    badge: 'Bientôt',
                 },
                 {
                     title: 'Produits',

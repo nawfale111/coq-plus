@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductUnitController as AdminProductUnitController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\ExternalClientController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StandardClientController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('standard-clients/{standardClient}/restore', [StandardClientController::class, 'restore'])
         ->withTrashed()
         ->name('standard-clients.restore');
+
+    Route::get('external-clients', [ExternalClientController::class, 'index'])->name('external-clients.index');
+    Route::post('external-clients', [ExternalClientController::class, 'store'])->name('external-clients.store');
+    // Archived records are resolved so authorization runs before lifecycle
+    // state can be inferred from the response status.
+    Route::patch('external-clients/{externalClient}', [ExternalClientController::class, 'update'])
+        ->withTrashed()
+        ->name('external-clients.update');
+    Route::post('external-clients/{externalClient}/archive', [ExternalClientController::class, 'archive'])
+        ->withTrashed()
+        ->name('external-clients.archive');
+    Route::post('external-clients/{externalClient}/restore', [ExternalClientController::class, 'restore'])
+        ->withTrashed()
+        ->name('external-clients.restore');
 });
 
 Route::middleware(['auth', 'can:admin-only'])
